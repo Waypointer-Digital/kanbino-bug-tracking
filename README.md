@@ -39,6 +39,23 @@ Once installed, the SDK automatically:
 
 Error reports are sent **asynchronously via your Laravel queue** by default, so they don't slow down your application.
 
+## Tinker and diagnostic scripts
+
+PHP exceptions from `php artisan tinker` (including `--execute`) are ignored by
+default. Other Artisan commands, scheduled tasks and queue workers still report
+exceptions. Set `KANBINO_BUG_TRACKING_IGNORE_TINKER=false` to report Tinker errors
+too, and rebuild your Laravel config cache if enabled.
+
+For an ad hoc diagnostic script, disable PHP exception reporting for that process:
+
+```bash
+KANBINO_BUG_TRACKING_DISABLED=1 php diagnostic.php
+```
+
+The process override is checked at capture time and works with cached config.
+It does not alter Laravel's normal error logging or remove existing Kanbino issues.
+Use this only on the diagnostic process, not globally on workers or web servers.
+
 ## JavaScript Error Capture
 
 To also capture frontend JavaScript errors, publish the JS asset and add the Blade directive to your layout:

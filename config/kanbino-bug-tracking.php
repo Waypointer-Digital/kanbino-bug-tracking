@@ -73,6 +73,9 @@ return [
     |--------------------------------------------------------------------------
     | Exception classes that should not be reported.
     */
+    // Ignore interactive Tinker and tinker --execute, while reporting other commands.
+    'ignore_tinker' => env('KANBINO_BUG_TRACKING_IGNORE_TINKER', true),
+
     'ignored_exceptions' => [
         \Illuminate\Validation\ValidationException::class,
         \Symfony\Component\HttpKernel\Exception\NotFoundHttpException::class,

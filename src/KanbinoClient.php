@@ -4,6 +4,7 @@ namespace Kanbino\BugTracking;
 
 use Illuminate\Support\Facades\Http;
 use Kanbino\BugTracking\Jobs\SendErrorReport;
+use Symfony\Component\Console\Input\ArgvInput;
 
 class KanbinoClient
 {
@@ -32,6 +33,17 @@ class KanbinoClient
     public function captureException(\Throwable $e, array $breadcrumbs = [], array $extraContext = []): void
     {
         if (!$this->isEnabled()) {
+            return;
+        }
+
+        // Read the process override at runtime, including with cached Laravel config.
+        if (filter_var(getenv('KANBINO_BUG_TRACKING_DISABLED'), FILTER_VALIDATE_BOOLEAN)) {
+            return;
+        }
+
+        if (app()->runningInConsole()
+            && config('kanbino-bug-tracking.ignore_tinker', true)
+            && (new ArgvInput($_SERVER['argv'] ?? []))->getFirstArgument() === 'tinker') {
             return;
         }
 
